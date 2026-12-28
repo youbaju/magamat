@@ -3617,6 +3617,9 @@ window.isArabicMode = false;
     const txt = document.getElementById('micCustomNoticeText');
     if (!backdrop || !box || !txt) { alert(message); return; } // احتياط لو العنصر مفقود لأي سبب
     txt.textContent = message;
+    // الرسالة كانت داخل حاوية العود (طبقتها منخفضة)، فكانت علامة اسم النغمة تظهر فوقها — ننقلها لأعلى الصفحة
+    if (backdrop.parentElement !== document.body) document.body.appendChild(backdrop);
+    box.style.direction = window.oudLanguage === 'en' ? 'ltr' : 'rtl';
     if (micNoticeHideTimer) clearTimeout(micNoticeHideTimer);
     backdrop.style.display = 'flex';
     // نأجّل شوي عشان نضمن الانتقال الحركي يشتغل (بدل ما يظهر فجأة بدون حركة)
@@ -3855,7 +3858,7 @@ window.isArabicMode = false;
               window.gtag('event', 'mic_verify_complete', { verify_mode: micVerifyMode, note_count: doneSeq.length });
             }
             setTimeout(() => {
-              showMicCustomNotice('🎉 أحسنت! أتقنت العزف بالكامل صح من الأول للآخر', 3200);
+              showMicCustomNotice(window.oudLanguage === 'en' ? '🎉 Well done! You played it all correctly from start to finish' : '🎉 أحسنت! أتقنت العزف بالكامل صح من الأول للآخر', 3200);
               // لو المستخدم بدّل المقام/السلم/الكورد أثناء الانتظار (قبل ما توصل الرسالة)،
               // مزامنة تلقائية جديدة صارت أصلاً وتظبط الحالة على المحتوى الجديد بشكل صحيح —
               // نتجنب الكتابة فوقها هنا بالكامل
