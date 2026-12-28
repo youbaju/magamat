@@ -43,6 +43,12 @@
 var m=document.querySelector('meta[name="viewport"]');if(m)m.setAttribute('content','width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});
 }catch(e){}})();</script>
+<script>/* آيفون: التكبير بإصبعين يخلط عناصر الصفحة، فنمنعه في كل مكان ما عدا دائرة الرابعات و الخامسات (تحتاجه لاختيار الخانات 5 و 6 و 7) */
+(function(){try{var ua=navigator.userAgent||'';if(!/iPhone|iPod/.test(ua))return;
+function inCircle(e){var t=e.target;return !!(t&&t.closest&&t.closest('#cCirclePane, #c-circleSvg'));}
+['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){if(!inCircle(e))e.preventDefault()},{passive:false})});
+document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1&&!inCircle(e))e.preventDefault()},{passive:false});
+}catch(e){}})();</script>
 <style>html.oud-booting{background:#fff}html.oud-booting.oud-boot-dark{background:#171717}html.oud-booting body{visibility:hidden}</style>
 <script>/* غطاء تحميل: نخفي الصفحة لين يصير العود والأزرار بأماكنها/أحجامها النهائية، فتظهر كلها دفعة وحدة بدل ما تقفز قطعة قطعة */
 (function(){var d=document.documentElement;window._oudLastSize=Date.now();window._oudLastH=0;function eh(){var h=window.innerHeight,w=window.innerWidth;if(h>200)d.style.setProperty('--app-h',h+'px');if(h!==window._oudLastH||w!==window._oudLastW){window._oudLastH=h;window._oudLastW=w;window._oudLastSize=Date.now();}}eh();window._oudEarlyH=eh;window.addEventListener('resize',eh);if(window.visualViewport)window.visualViewport.addEventListener('resize',eh);try{var _t=null;try{_t=localStorage.getItem('oudTheme')}catch(e){}if(_t==='dark'||(_t!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches))d.classList.add('oud-boot-dark')}catch(e){}try{if(sessionStorage.getItem('oudSoft')){sessionStorage.removeItem('oudSoft');window._oudSoft=true}}catch(e){}d.classList.add('oud-booting');window._oudBootStart=Date.now();setTimeout(function(){d.classList.remove('oud-booting')},3500);})();</script>
@@ -2300,7 +2306,12 @@ window.wireCustomSelect = wireCustomSelect;
         if (!K) return; var st = K.prototype.start;
         K.prototype.start = function(){ lastSnd = Date.now(); return st.apply(this, arguments); };
       });
-      var freshen = function(){ if (lastSnd && Date.now() - lastSnd > 4000) { lastSnd = 0; window.dispatchEvent(new Event('dz-audio-reset')); } };
+      var away = false;
+      var freshen = function(){ if (away || (lastSnd && Date.now() - lastSnd > 4000)) { away = false; lastSnd = 0; window.dispatchEvent(new Event('dz-audio-reset')); } };
+      /* بعد قفل الشاشة أو الخروج من المتصفح ثم الرجوع: قد يتوقف الصوت نهائياً، فننشئ محركاً جديداً عند أول لمسة بعد الرجوع */
+      document.addEventListener('visibilitychange', function(){ if (document.hidden) away = true; });
+      window.addEventListener('pagehide', function(){ away = true; });
+      window.addEventListener('pageshow', function(e){ if (e.persisted) away = true; });
       ['touchstart', 'pointerdown', 'keydown'].forEach(function(ev){ document.addEventListener(ev, freshen, { capture: true, passive: true }); });
     }
   } catch(e){}
@@ -13499,6 +13510,18 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
   ['shared-stopBtn', 'shared-rewindBtn'].forEach(function(id){ var bt = document.getElementById(id); if (bt) bt.addEventListener('click', function(){ sticky = null; stopAt = performance.now(); setTimeout(schedule, 30); setTimeout(schedule, 300); setTimeout(schedule, 700); }, true); });
   window.addEventListener('orientationchange', function(){ sticky = null; setTimeout(schedule, 300); });
   schedule();
+})();
+</script>
+<style>#sharedOudArea .audio-player,#sharedOudArea .audio-player *,#dzRow,#dzRow *{touch-action:manipulation}</style>
+<script>
+/* الآيفون: الضغط السريع المتكرر على أزرار المشغل (مثل + السرعة) كان يكبّر الصفحة بالنقر المزدوج فتتداخل العناصر — نمنع ذلك */
+(function(){
+  if(!/iPhone|iPod/.test(navigator.userAgent||'')) return;
+  var last=0;
+  document.addEventListener('touchend',function(e){
+    var t=e.target; if(!t||!t.closest||!t.closest('#sharedOudArea .audio-player, #dzRow')) return;
+    var now=Date.now(); if(now-last<400){ e.preventDefault(); var c=t.closest('button,label,[role=button]'); if(c) c.click(); } last=now;
+  },{passive:false});
 })();
 </script>
 </body>
