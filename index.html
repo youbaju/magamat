@@ -2310,7 +2310,7 @@ window.wireCustomSelect = wireCustomSelect;
         K.prototype.start = function(){ lastSnd = Date.now(); return st.apply(this, arguments); };
       });
       var away = false;
-      var freshen = function(){ if (away || (lastSnd && Date.now() - lastSnd > 4000)) { away = false; lastSnd = 0; window.dispatchEvent(new Event('dz-audio-reset')); } };
+      var freshen = function(e){ var tg = e && e.target; if (tg && tg.tagName && /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)) return; /* الكتابة في خانة (مثل السرعة) لا تعيد إنشاء محرك الصوت */ if (away || (lastSnd && Date.now() - lastSnd > 4000)) { away = false; lastSnd = 0; window.dispatchEvent(new Event('dz-audio-reset')); } };
       /* بعد قفل الشاشة أو الخروج من المتصفح ثم الرجوع: قد يتوقف الصوت نهائياً، فننشئ محركاً جديداً عند أول لمسة بعد الرجوع */
       document.addEventListener('visibilitychange', function(){ if (document.hidden) away = true; });
       window.addEventListener('pagehide', function(){ away = true; });
@@ -7166,7 +7166,7 @@ function nextStep(){
     const freq = OUD.frequencyAt(pos.string, pos.fret, state.tuningOffset);
     // إصلاح #24: حماية من تراكم تأخير JS + تشغيل بالوقت المجدوَل مسبقاً (مو بلحظة التنفيذ)
     const mainCtxNow = getScheduleAudioContext().currentTime;
-    if (mainNextNoteAudioTime < mainCtxNow + 0.03) mainNextNoteAudioTime = mainCtxNow + 0.03;
+    if (mainNextNoteAudioTime < mainCtxNow + 0.03 || mainNextNoteAudioTime > mainCtxNow + 4) mainNextNoteAudioTime = mainCtxNow + 0.03; // > +4: تغيّر محرك الصوت أثناء التشغيل (ساعة جديدة) فنعيد المرساة
     playOudNote(freq, getStepDuration()/1000 * 0.9, mainNextNoteAudioTime);
     mainNextNoteAudioTime += getStepDuration() / 1000;
     if(typeof window.vibrateString === 'function') window.vibrateString(pos.string);
@@ -7353,7 +7353,7 @@ function wxNextStep() {
         : pos.freq;
       // إصلاح #24: حماية من تراكم تأخير JS + تشغيل بالوقت المجدوَل مسبقاً (مو بلحظة التنفيذ)
       const wxCtxNow = getScheduleAudioContext().currentTime;
-      if (wxNextNoteAudioTime < wxCtxNow + 0.03) wxNextNoteAudioTime = wxCtxNow + 0.03;
+      if (wxNextNoteAudioTime < wxCtxNow + 0.03 || wxNextNoteAudioTime > wxCtxNow + 4) wxNextNoteAudioTime = wxCtxNow + 0.03;
       playOudNote(freshFreq, (durMs / 1000) * 0.9, wxNextNoteAudioTime);
       if (typeof window.vibrateString === 'function') window.vibrateString(pos.string);
     }
@@ -9815,7 +9815,7 @@ window.wxResume = wxResume;
       // وقت النغمة التالية تراكمياً فوقه — هذا يضمن الفاصل الزمني الحقيقي بين النغمات
       // يضل ثابت دايماً بغض النظر عن أي تذبذب بتوقيت تنفيذ الـJS نفسه
       const arCtxNow = getAudioContext().currentTime;
-      if (arNextNoteAudioTime < arCtxNow + SCHEDULE_MIN_LOOKAHEAD) arNextNoteAudioTime = arCtxNow + SCHEDULE_MIN_LOOKAHEAD;
+      if (arNextNoteAudioTime < arCtxNow + SCHEDULE_MIN_LOOKAHEAD || arNextNoteAudioTime > arCtxNow + 4) arNextNoteAudioTime = arCtxNow + SCHEDULE_MIN_LOOKAHEAD; // > +4: محرك صوت جديد أثناء التشغيل
       playArNote(quarters, undefined, false, arNextNoteAudioTime);
       arNextNoteAudioTime += window.AR_STEP_MS / 1000;
       // اهتزاز الوتر المقابل للنغمة
@@ -10420,7 +10420,7 @@ window.wxResume = wxResume;
 
         // إصلاح #24: حماية من تراكم تأخير JS + تشغيل بالوقت المجدوَل مسبقاً (مو بلحظة التنفيذ)
         const exCtxNow = getAudioContext().currentTime;
-        if (exNextNoteAudioTime < exCtxNow + SCHEDULE_MIN_LOOKAHEAD) exNextNoteAudioTime = exCtxNow + SCHEDULE_MIN_LOOKAHEAD;
+        if (exNextNoteAudioTime < exCtxNow + SCHEDULE_MIN_LOOKAHEAD || exNextNoteAudioTime > exCtxNow + 4) exNextNoteAudioTime = exCtxNow + SCHEDULE_MIN_LOOKAHEAD;
         playArNote(q, durMs / 1000, false, exNextNoteAudioTime);
         const { s: strIdx } = getStringFret(q);
         if (typeof window.vibrateString === 'function') window.vibrateString(strIdx);
