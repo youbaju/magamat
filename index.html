@@ -13993,6 +13993,8 @@ html,body,#sharedOudArea,#sharedOudArea *,#dzRow,#dzRow *,#page-help,#page-help 
 }
 </style>
 <style id="dz-colors">
+/* اللوحة الجانبية المغلقة: ظلّها كان يظهر خطاً رمادياً على حافة الشاشة */
+html body .panel:not(.open){box-shadow:none !important}
 /* تنسيق الألوان: كل ما يُضغط له إطار أزرق واضح وخلفية ملونة، وكل خانة إدخال بيضاء بإطار أزرق */
 html body #sharedOudArea .audio-player{border:2px solid #3ab4e8 !important}
 html body #sharedOudArea .tune-step-btn,html body #sharedOudArea .speed-step-btn{background:#a3d0ec !important;border:2px solid #3ab4e8 !important;color:#0a2f52 !important;font-weight:800 !important}
