@@ -12855,7 +12855,7 @@ function filterRoots() {
     imp('background', rcs && rcs.backgroundColor && rcs.backgroundColor !== 'rgba(0, 0, 0, 0)' ? rcs.backgroundColor : '#fff');
     imp('border', '1.5px solid ' + (rcs && rcs.borderTopColor ? rcs.borderTopColor : '#3ab4e8'));
     imp('border-radius', '999px'); imp('padding', '5px 16px'); imp('box-sizing', 'border-box'); imp('text-align', 'center');
-    if (window.matchMedia && window.matchMedia('(max-width:600px) and (orientation:portrait), (min-width:601px) and (min-height:601px) and (pointer:coarse) and (orientation:portrait)').matches) { imp('background', 'transparent'); imp('border', 'none'); }   // التصميم الجديد: «محط المقام» نص فقط، لا يشبه الأزرار
+    { const bg = getComputedStyle(document.body).backgroundColor; imp('background', bg && bg !== 'rgba(0, 0, 0, 0)' ? bg : 'transparent'); imp('border', 'none'); imp('padding', '2px 10px'); }   // نص عادي بلا إطار في كل الأوضاع، بخلفية بلون الصفحة تخفي خط الزند المائل خلفه
     // أقرب عائق يمين/يسار المنتصف على الصف نفسه
     const ids = ['micVerifyHtmlBtn', 'noteModeToggleBtn'];
     const rects = ids.map(i => document.getElementById(i)).filter(Boolean).map(e => e.getBoundingClientRect());
@@ -12867,6 +12867,12 @@ function filterRoots() {
     st.left = (cx - wr.left) + 'px'; st.top = (fr.top + fr.height / 2 - wr.top) + 'px'; st.transform = 'translate(-50%, -50%)';
     const w = label.getBoundingClientRect().width;
     if (maxW > 0 && w > maxW) { const fs = parseFloat(getComputedStyle(label).fontSize); imp('font-size', Math.max(fs * 0.45, fs * maxW / w) + 'px'); }
+    // إن تداخل مع زرّي الدليل/الأبعاد (شاشات أقصر مثل الآيباد ١٠٢٤×٧٦٨ أفقياً) ننزله تحتهما مباشرة
+    const lr = label.getBoundingClientRect();
+    let need = 0;
+    ['maqamGuideBtn', 'maqamIntervalsBtn'].forEach(id => { const e = document.getElementById(id); if (!e) return; const q = e.getBoundingClientRect(); if (!q.width || getComputedStyle(e).display === 'none') return;
+      if (q.left < lr.right && q.right > lr.left && q.top < lr.bottom + 8 && q.bottom + 8 > lr.top) need = Math.max(need, q.bottom + 8 - lr.top); });
+    if (need > 0) st.top = (parseFloat(st.top) + need) + 'px';
   }
   try { Object.defineProperty(window, 'syncArHarfLabelPosition', { get: () => pos, set: () => {}, configurable: true }); } catch (e) {}
   window.addEventListener('resize', pos);
@@ -14004,6 +14010,11 @@ html,body,#sharedOudArea,#sharedOudArea *,#dzRow,#dzRow *,#page-help,#page-help 
 </style>
 <style id="dz-colors">
 /* اللوحة الجانبية المغلقة: ظلّها كان يظهر خطاً رمادياً على حافة الشاشة */
+/* محط المقام: كان الخط صغيراً جداً على الجوال (10px) */
+@media (max-width:600px) and (orientation:portrait){html body #arHarfLabel{font-size:16px !important}}
+@media (orientation:landscape) and (max-height:500px){html body #arHarfLabel{font-size:14px !important}}
+@media (min-width:601px) and (min-height:601px) and (pointer:coarse) and (orientation:portrait){html body #arHarfLabel{font-size:19px !important}}
+@media (min-width:601px) and (min-height:601px) and (pointer:coarse) and (orientation:landscape){html body #arHarfLabel{font-size:19px !important}}
 html body .dz-favtoast{background:#1a8abf !important;color:#fff !important;font-weight:700 !important;border:none !important}
 html body .dz-favmenu{background:#ffffff !important;border:2px solid #3ab4e8 !important;min-width:220px !important}
 html body .dz-favmenu .dz-favopt{color:#0a2f52 !important;font-weight:700 !important;font-size:17px !important;padding:13px 16px !important}
