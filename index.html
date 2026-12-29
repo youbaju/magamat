@@ -14086,5 +14086,22 @@ html body #dzRow .dzb:has(.dzmic-e):not(.dz-listen) .dzl{color:#0a2f52 !importan
 /* سفاري: اللمسة الأولى أثناء انزلاق صفحة الشرح تُستهلك لإيقاف الانزلاق؛ نغلق الصفحة فور رفع الإصبع عن الزر */
 document.addEventListener('touchend',function(e){var b=e.target.closest&&e.target.closest('#helpCloseBtn,#helpCloseBtnEn');if(!b)return;e.preventDefault();b.click();},{passive:false,capture:true});
 </script>
+<script id="dz-rotate-settle">
+// عند تدوير الجوال: نراقب مقاس الشاشة كل إطار لمدة قصيرة، وكلما تغيّر نعيد ترتيب العناصر فوراً بدل انتظار الدورة التالية
+(function(){
+  var lw = innerWidth, lh = innerHeight, until = 0, running = false, busy = false;
+  function fire(){ busy = true; try { window.dispatchEvent(new Event('resize')); } catch(e){} busy = false;
+    try { window.syncArHarfLabelPosition && window.syncArHarfLabelPosition(); } catch(e){} }
+  function loop(){
+    var w = innerWidth, h = innerHeight;
+    if (w !== lw || h !== lh) { lw = w; lh = h; until = Date.now() + 900; fire(); }
+    if (Date.now() < until) requestAnimationFrame(loop); else { running = false; fire(); }
+  }
+  function start(){ if (busy) return; until = Math.max(until, Date.now() + 1200); if (!running) { running = true; requestAnimationFrame(loop); } }
+  window.addEventListener('orientationchange', start);
+  window.addEventListener('resize', start);
+  try { var mq = matchMedia('(orientation: landscape)'); (mq.addEventListener ? mq.addEventListener('change', start) : mq.addListener(start)); } catch(e){}
+})();
+</script>
 </body>
 </html>
