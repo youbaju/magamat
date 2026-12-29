@@ -13884,9 +13884,19 @@ html,body,#sharedOudArea,#sharedOudArea *,#dzRow,#dzRow *,#page-help,#page-help 
     row.style.setProperty('--dzh',h+'px');
     row.style.setProperty('bottom',(a.bottom-p.top+6)+'px','important');
   }
-  window.addEventListener('resize',function(){ setTimeout(col,60); setTimeout(col,400); });
+  window.addEventListener('resize',function(){ col(); setTimeout(col,60); setTimeout(col,400); watch(); });
   setInterval(function(){ micRight(); pull(); },1000);
-  if(MQ.addEventListener) MQ.addEventListener('change',function(){ setTimeout(place,50); });
+  if(MQ.addEventListener) MQ.addEventListener('change',function(){ place(); col(); setTimeout(place,50); watch(); });
+  // بعد التدوير: نراقب موضع المشغل كل إطار لمدة قصيرة، وكلما تحرّك نعيد وضع الأزرار الجانبية فوراً (بدل أن تبقى لحظة فوق المشغل)
+  var wUntil=0, wOn=false, wKey='';
+  function watch(){ wUntil=Date.now()+1500; if(wOn) return; wOn=true; requestAnimationFrame(wl); }
+  function wl(){
+    var area=document.getElementById('sharedOudArea'), ap=document.querySelector('#sharedOudArea .audio-player');
+    if(area&&ap){ var a=area.getBoundingClientRect(), q=ap.getBoundingClientRect(); var k=[innerWidth,innerHeight,Math.round(a.bottom),Math.round(q.top),Math.round(q.height)].join(','); if(k!==wKey){ wKey=k; try{ col(); }catch(e){} } }
+    if(Date.now()<wUntil) requestAnimationFrame(wl); else wOn=false;
+  }
+  try{ var LQ2=window.matchMedia('(orientation: landscape)'); (LQ2.addEventListener?LQ2.addEventListener('change',watch):LQ2.addListener(watch)); }catch(e){}
+  window.addEventListener('orientationchange',watch);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(place,300); }); else setTimeout(place,300);
 })();
 
