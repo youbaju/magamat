@@ -12844,7 +12844,7 @@ function filterRoots() {
 (function(){
   const label = document.getElementById('arHarfLabel'); if (!label) return;
   function pos() {
-    if (label.style.display === 'none' || !window.isArabicMode) return;
+    if (label.style.display === 'none' || !window.isArabicMode) { document.querySelectorAll('#oudStatic line').forEach(e => { const d = e.dataset; if (d.dzY1 != null) { e.setAttribute('x1', d.dzX1); e.setAttribute('y1', d.dzY1); e.setAttribute('x2', d.dzX2); e.setAttribute('y2', d.dzY2); } }); return; }
     const fb = document.getElementById('micVerifyHtmlBtn'), wrapper = document.querySelector('.shared-oud-wrapper');   // مرجع الصف العلوي: الميكروفون (المفضلة انتقلت للصف السفلي)
     if (!fb || !wrapper) return;
     const fr = fb.getBoundingClientRect(); if (!fr.width) return;
@@ -12873,6 +12873,28 @@ function filterRoots() {
     ['maqamGuideBtn', 'maqamIntervalsBtn'].forEach(id => { const e = document.getElementById(id); if (!e) return; const q = e.getBoundingClientRect(); if (!q.width || getComputedStyle(e).display === 'none') return;
       if (q.left < lr.right && q.right > lr.left && q.top < lr.bottom + 8 && q.bottom + 8 > lr.top) need = Math.max(need, q.bottom + 8 - lr.top); });
     if (need > 0) st.top = (parseFloat(st.top) + need) + 'px';
+    // لا يمرّ خط العود المائل (عند الدستان السابع) من خلال النص: يبقى النص في المنتصف ونقصّر طرف الخط العلوي ليقف تحته
+    try {
+      const L = label.getBoundingClientRect();
+      document.querySelectorAll('#oudStatic line').forEach(e => {
+        const ds = e.dataset;
+        if (ds.dzY1 == null) { ds.dzX1 = e.getAttribute('x1'); ds.dzY1 = e.getAttribute('y1'); ds.dzX2 = e.getAttribute('x2'); ds.dzY2 = e.getAttribute('y2'); }
+        e.setAttribute('x1', ds.dzX1); e.setAttribute('y1', ds.dzY1); e.setAttribute('x2', ds.dzX2); e.setAttribute('y2', ds.dzY2);
+        const q = e.getBoundingClientRect(); if (!q.width || !q.height) return;
+        if (e.checkVisibility && !e.checkVisibility()) return;
+        const m = e.getScreenCTM(); if (!m) return;
+        const P = (x, y) => ({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f });
+        const p1 = P(+ds.dzX1, +ds.dzY1), p2 = P(+ds.dzX2, +ds.dzY2);
+        if (Math.abs(p2.y - p1.y) < 4) return;
+        const top = p1.y < p2.y ? 1 : 2, T = top === 1 ? p1 : p2, B = top === 1 ? p2 : p1;
+        const yc = L.bottom + 6; if (T.y >= yc || B.y <= yc) return;
+        const t = (yc - B.y) / (T.y - B.y), xc = B.x + (T.x - B.x) * t;
+        const minX = Math.min(T.x, xc), maxX = Math.max(T.x, xc);
+        if (maxX < L.left - 6 || minX > L.right + 6) return;   // لا يقطع النص
+        const inv = m.inverse(), sx = inv.a * xc + inv.c * yc + inv.e, sy = inv.b * xc + inv.d * yc + inv.f;
+        e.setAttribute('x' + top, sx); e.setAttribute('y' + top, sy);
+      });
+    } catch (e) {}
   }
   try { Object.defineProperty(window, 'syncArHarfLabelPosition', { get: () => pos, set: () => {}, configurable: true }); } catch (e) {}
   window.addEventListener('resize', pos);
