@@ -14116,37 +14116,45 @@ html body #dzRow .dzb:has(.dzmic-e):not(.dz-listen) .dzl{color:#0a2f52 !importan
 document.addEventListener('touchend',function(e){var b=e.target.closest&&e.target.closest('#helpCloseBtn,#helpCloseBtnEn');if(!b)return;e.preventDefault();b.click();},{passive:false,capture:true});
 </script>
 <style id="dz-cards">
-/* المشغل في الوضع العمودي: أربعة أقسام في حاويات (التشغيل، التمرين، الدوزان، السرعة) مثل دوزنها */
+/* المشغل في الوضع العمودي: الأقسام في حاويات (التمرين، الدوزان، السرعة) — بمقاس المشغل نفسه بلا تكبير */
 html body #sharedOudArea .audio-player{position:relative}
-@media (orientation:portrait){
-html body #sharedOudArea .tuning-row{margin-top:22px !important;margin-bottom:14px !important;position:relative}
-html body #sharedOudArea .audio-controls{position:relative}
-html body #sharedOudArea .tuning-row>label:first-of-type{align-self:start !important;margin-top:12px !important;margin-bottom:34px !important}
-html body #dzTuneMinus,html body #dzTunePlus,html body #sharedOudArea .tuning-row .custom-select-wrap{align-self:start !important}
-html body #sharedOudArea .audio-controls #exerciseNewBtn#exerciseNewBtn,html body #sharedOudArea .audio-controls #exerciseModeToggleWrap#exerciseModeToggleWrap{margin-top:22px !important}
+@media (orientation:portrait){html body #sharedOudArea .tuning-row{position:relative}html body #sharedOudArea .audio-controls{position:relative}}
+@media (orientation:portrait) and (max-width:600px){
+html body #sharedOudArea .audio-controls #exerciseNewBtn#exerciseNewBtn,html body #sharedOudArea .audio-controls #exerciseModeToggleWrap#exerciseModeToggleWrap{margin-top:1px !important}
+html body #sharedOudArea .tuning-row{margin-top:5px !important;row-gap:17px !important}
+html body #sharedOudArea #shared-speedRange#shared-speedRange{margin-top:-14px !important;height:22px !important;min-height:22px !important}
 }
-@media (orientation:portrait) and (min-width:601px){html body #sharedOudArea .tuning-row>label:first-of-type{margin-top:16px !important;margin-bottom:42px !important}}
-.dz-card{position:absolute;border-radius:14px;background:#e6f3fb;border:2px solid #8ccbec;z-index:0;pointer-events:none;box-sizing:border-box}
-.dz-card.dk{background:#172633;border-color:#2f6a8f}
+@media (orientation:portrait) and (min-width:601px){
+html body #sharedOudArea .audio-controls #exerciseNewBtn#exerciseNewBtn,html body #sharedOudArea .audio-controls #exerciseModeToggleWrap#exerciseModeToggleWrap{margin-top:0 !important}
+html body #sharedOudArea .tuning-row{margin-top:2px !important;row-gap:18px !important}
+html body #sharedOudArea .audio-player.audio-player{padding-bottom:12px !important;margin-bottom:-2px !important}
+}
+.dz-card{position:absolute;border-radius:12px;background:#e6f3fb;border:2px solid #3ab4e8;z-index:0;pointer-events:none;box-sizing:border-box}
+.dz-card.dk{background:#172633;border-color:#2f8fc4}
+/* حدود حاوية أزرار التشغيل أوضح (كانت باهتة) */
+@media (orientation:portrait){html body #sharedOudArea .audio-controls::before{margin-left:-10px !important;margin-right:-10px !important}}
+html body #sharedOudArea .audio-controls::before{border:2px solid #3ab4e8 !important}
+html body.dz-dark-pill #sharedOudArea .audio-controls::before{border-color:#2f8fc4 !important}
 </style>
 <script id="dz-cards-js">
 (function(){
   var last = '';
   function up(){
     var row = document.querySelector('#sharedOudArea .tuning-row'), ap = document.querySelector('#sharedOudArea .audio-player'); if (!row || !ap) return;
+    try { document.body.classList.toggle('dz-dark-pill', !!(window.oudTheme && window.oudTheme.effective() === 'dark')); } catch(e){}
     var cs = ap.querySelectorAll(':scope > .dz-card');
     if (!(innerHeight > innerWidth)) { if (last !== 'L') { cs.forEach(function(c){ c.style.display = 'none'; }); last = 'L'; } return; }
     if (cs.length !== 3) { cs.forEach(function(c){ c.remove(); }); for (var i = 0; i < 3; i++) { var d = document.createElement('div'); d.className = 'dz-card'; ap.insertBefore(d, ap.firstChild); } cs = ap.querySelectorAll(':scope > .dz-card'); last = ''; }
     var q = function(id){ return document.getElementById(id); }, lb = row.querySelectorAll(':scope > label');
     var groups = [[q('exerciseNewBtn'), q('exerciseModeToggleWrap')], [lb[0], q('dzTuneMinus'), row.querySelector('.custom-select-wrap'), q('dzTunePlus')], [lb[1], q('shared-speedMinus'), q('shared-speedBpmValue'), q('shared-speedPlus'), q('shared-speedRange')]];
-    var A = ap.getBoundingClientRect(), RL = row.getBoundingClientRect(), bl = ap.clientLeft, bt = ap.clientTop, P = 10;
+    var A = ap.getBoundingClientRect(), RL = row.getBoundingClientRect(), bl = ap.clientLeft, bt = ap.clientTop, P = 10, PV = (innerWidth <= 600 ? 5 : 6);
     var dk = !!(window.oudTheme && window.oudTheme.effective() === 'dark');
     var out = [];
     groups.forEach(function(g){
       var rs = g.filter(Boolean).map(function(e){ return e.getBoundingClientRect(); }).filter(function(r){ return r.width > 4 && r.height > 4; });
       if (!rs.length) { out.push(null); return; }
       var t = Math.min.apply(null, rs.map(function(r){ return r.top; })), b = Math.max.apply(null, rs.map(function(r){ return r.bottom; }));
-      out.push([Math.round(RL.left - A.left - bl - P), Math.round(t - A.top - bt - P), Math.round(RL.width + 2 * P), Math.round(b - t + 2 * P)]);
+      out.push([Math.round(RL.left - A.left - bl - P), Math.round(t - A.top - bt - PV), Math.round(RL.width + 2 * P), Math.round(b - t + 2 * PV)]);
     });
     var key = JSON.stringify(out) + dk; if (key === last) return; last = key;
     out.forEach(function(v, i){ var c = cs[i]; if (!v) { c.style.display = 'none'; return; }
