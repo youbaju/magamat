@@ -2290,6 +2290,24 @@ html body.dz-dark-pill .tuning-select,html body.dz-dark-pill #sharedOudArea .tun
 }
 @media (orientation:landscape) and (max-height:540px){html body #sharedOudArea .tuning-row{grid-template-columns:auto 42px minmax(128px,186px) 42px 2px auto 42px 58px 42px minmax(60px,1fr) !important}html body #sharedOudArea .tuning-row .custom-select-wrap{max-width:none !important}}
 </style>
+
+<style id="dz-promo-css">
+#dzPromo{position:fixed;inset:0;z-index:100000}
+#dzPromo .dzp-bg{position:absolute;inset:0;background:rgba(10,25,40,.55)}
+#dzPromo .dzp-box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,86vw);max-height:92vh;overflow:auto;box-sizing:border-box;background:#fff;border-radius:22px;padding:22px 20px 18px;text-align:center;font-family:'Cairo',sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#dzPromo .dzp-ic{width:74px;height:74px;margin:0 auto 8px}
+#dzPromo .dzp-t{font-size:21px;font-weight:800;color:#1a2a3a;line-height:1.35}
+#dzPromo .dzp-by{font-size:13px;font-weight:700;color:#4a5b6c;margin-top:3px}
+#dzPromo .dzp-d{font-size:17px;font-weight:700;color:#1a2a3a;margin:12px 0 16px;line-height:1.6}
+#dzPromo button{display:block;width:100%;font-family:'Cairo',sans-serif;cursor:pointer}
+#dzPromo .dzp-go{height:48px;border:0;border-radius:14px;background:#e0954f;color:#1a120a;font-size:18px;font-weight:800}
+#dzPromo .dzp-no{height:42px;margin-top:8px;border:1.5px solid #c9d3de;border-radius:14px;background:#fff;color:#3a4a5a;font-size:15px;font-weight:800}
+#dzSet .dzs-dz{overflow:hidden}
+#dzSet .dzs-dzb{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:10px 14px;font-family:'Cairo',sans-serif;cursor:pointer;text-align:start;color:#1a2a3a}
+#dzSet .dzs-dzi{flex:none;width:40px;height:40px}
+#dzSet .dzs-dzb b{flex:1;font-size:15.5px;font-weight:800;line-height:1.45;color:inherit}
+#dzSet .dzs-dzgo{flex:none;background:#e0954f;color:#1a120a;border-radius:10px;padding:4px 14px;font-weight:800;font-size:14px}
+</style>
 </head>
 <body>
 <script>/* الآيفون: زر الصامت يكتم صوت التطبيق في المتصفح. نجعل الصوت من نوع «تشغيل» فيُسمع مع الوضع الصامت كأي تطبيق موسيقى */
@@ -13299,6 +13317,12 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
         seg('notes', [T('دو', 'Do'), 'C'], function(){ click($('noteSystemToggleBtn')); }));
     rNs.dataset.ns = '1';
     A.appendChild(card(T('العزف', 'Playing'), [rHand, rStr, rNs]));
+    var dzc = document.createElement('div'); dzc.className = 'dzs-card dzs-dz';
+    dzc.innerHTML = '<button type="button" class="dzs-dzb"><span class="dzs-dzi">' + DZ_LOGO + '</span><b></b><span class="dzs-dzgo"></span></button>';
+    dzc.querySelector('b').textContent = dzName();
+    dzc.querySelector('.dzs-dzgo').textContent = T('جرّبه', 'Try it');
+    dzc.querySelector('button').addEventListener('click', function(){ openExt(DZ_URL); });
+    A.appendChild(dzc);
     Bc.appendChild(card(T('العرض', 'Display'), [
       rowEl('#5d7389', ICO.moon, T('المظهر', 'Appearance'), '', seg('dark', [T('فاتح', 'Light'), T('داكن', 'Dark')], function(){ click($('svgThemeBtn')); })),
       rowEl('#5d7389', ICO.globe, T('اللغة', 'Language'), '', seg('lang', ['العربية', 'English'], function(){ reopenAfterReload(); click($('langToggleBtn')); }))
@@ -13320,7 +13344,42 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
   window.dzOpenSettings = openSettings;
   /* «قيّم التطبيق»: يفتح صفحة التطبيق في Google Play للتقييم هناك (بدل صفحة التقييم الداخلية الملغاة) */
   var PLAY_URL = 'https://play.google.com/store/apps/details?id=io.github.youbaju.magamat';
-  window.openRatingModal = function(){ try { window.open(PLAY_URL, '_blank', 'noopener'); } catch(e){ location.href = PLAY_URL; } };
+  /* الآيفون (التطبيق أو سفاري): صفحة متجر التطبيقات؛ غير ذلك: قوقل بلاي */
+  var IOS = location.protocol === 'magamat:' || /iPhone|iPad|iPod/.test(navigator.userAgent || '') || (/Macintosh/.test(navigator.userAgent || '') && navigator.maxTouchPoints > 1);
+  var ANDROID = /Android/i.test(navigator.userAgent || '');
+  var RATE_URL = IOS ? 'https://apps.apple.com/app/id6853032666?action=write-review' : PLAY_URL;
+  function openExt(u){ try { var w = window.open(u, '_blank', 'noopener'); if (!w && !IOS) location.href = u; } catch(e){ location.href = u; } }
+  window.openRatingModal = function(){ openExt(RATE_URL); };
+  /* ===== دوزنها: تطبيق المطوّر نفسه لتغيير دوزان الأغاني و سرعتها ===== */
+  var DZ_URL = IOS ? 'https://apps.apple.com/app/id6851012340' : (ANDROID ? 'https://play.google.com/store/apps/details?id=app.dozenha' : 'https://youbaju.github.io/dozenha/');
+  var DZ_LOGO = '<svg viewBox="0 0 108 108" aria-hidden="true" style="display:block;width:100%;height:100%"><rect x="2" y="2" width="104" height="104" rx="24" fill="#B5651D"/><g transform="translate(7,-6) scale(3.7)"><path fill="#fff" d="M9 17.5V6.2l11-2.2v11.3a3.2 3.2 0 1 1-2-2.96V7.4l-7 1.4v8.7a3.2 3.2 0 1 1-2-2.96z"/></g><line x1="16" y1="91" x2="92" y2="91" stroke="#F5DCC3" stroke-width="6" stroke-linecap="round"/><line x1="16" y1="91" x2="62" y2="91" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="62" cy="91" r="8" fill="#fff" stroke="#B5651D" stroke-width="3"/></svg>';
+  function dzName(){ return T('دوزنها - دوزان و سرعة الأغاني', 'Dozenha: Pitch & Speed'); }
+  window.dzOpenDozenha = function(){ openExt(DZ_URL); };
+  /* بطاقة تظهر مرة واحدة فقط، بعد أن يستعمل الشخص التطبيق عدة مرات (في الفتح الثالث)، و لا تظهر فوق نافذة مفتوحة */
+  (function(){
+    var K = 'dzPromoSeen', KN = 'dzPromoOpens', n = 0;
+    try { if (localStorage.getItem(K) === '1') return; n = (parseInt(localStorage.getItem(KN) || '0', 10) || 0) + 1; localStorage.setItem(KN, String(n)); } catch(e){ return; }
+    if (n < 3) return;
+    function busy(){ return S.classList.contains('open') || !!document.querySelector('.modal.show, .modal[style*="block"], #dzPromo'); }
+    function show(){
+      if (busy()) { setTimeout(show, 4000); return; }
+      try { localStorage.setItem(K, '1'); } catch(e){}
+      var d = document.createElement('div'); d.id = 'dzPromo';
+      d.innerHTML = '<div class="dzp-bg"></div><div class="dzp-box" role="dialog" aria-modal="true"><div class="dzp-ic">' + DZ_LOGO + '</div><div class="dzp-t"></div><div class="dzp-by"></div><div class="dzp-d"></div><button type="button" class="dzp-go"></button><button type="button" class="dzp-no"></button></div>';
+      d.querySelector('.dzp-box').dir = EN() ? 'ltr' : 'rtl';
+      d.querySelector('.dzp-t').textContent = dzName();
+      d.querySelector('.dzp-by').textContent = T('من مطوّر تطبيق «عود و مقامات»', 'From the developer of “Oud & Maqamat”');
+      d.querySelector('.dzp-d').innerHTML = T('غيّر دوزان أي أغنية و سرعتها<br>لتناسب صوتك أو عودك', 'Change the pitch and speed of any song to suit your voice or your oud');
+      d.querySelector('.dzp-go').textContent = T('جرّبه', 'Try it');
+      d.querySelector('.dzp-no').textContent = T('لاحقاً', 'Later');
+      function close(){ d.remove(); }
+      d.querySelector('.dzp-go').addEventListener('click', function(){ close(); openExt(DZ_URL); });
+      d.querySelector('.dzp-no').addEventListener('click', close);
+      d.querySelector('.dzp-bg').addEventListener('click', close);
+      document.body.appendChild(d);
+    }
+    setTimeout(show, 6000);
+  })();
   /* تغيير عدد الأوتار أو اللغة يعيد تحميل الصفحة؛ نعيد فتح الإعدادات بعده ليبقى المستخدم حيث كان */
   function reopenAfterReload(){
     try { sessionStorage.setItem('dzReopenSettings', '1'); } catch(e){}
@@ -13378,7 +13437,7 @@ body.dz-en .tuning-row .custom-select-list .custom-select-option{text-align:left
     var rules = [
       '#dzRow .dzb{background:#264050;border-color:#3ab4e8;color:#e6eefa}', '#dzRow .dzb.dz-listen{background:#5a2a2a;border-color:#e74c3c}',
       '#dzSet{background:#121212;color:#e8e8e8}', '#dzSet .dzs-head{background:#1a1a1a;border-color:#2c2c2c}',
-      '#dzSet .dzs-card{background:#1e1e1e;border-color:#4a5561}', '.maqam-intervals-table{background:#2a323c;border:1.5px solid #4a5868;box-shadow:0 8px 30px rgba(0,0,0,.7)}', '.mit-header{border-bottom-color:#46525f}', '.mit-title{color:#eef1f4}', '.mit-close{color:#b9c3cd}', '.mit-cell.header{background:#34557a;color:#e6eef7;border-color:#4a6d94}', '.mit-cell.value{background:#c9cfd6;border-color:#aab3bd}', '#micCustomNotice{background:#26221c;color:#f3ead9;border-color:#c9a14a}', '#micCustomNoticeText{color:#f3ead9}', '#micCustomNoticeClose{color:#e0c58a}', '#dzSet .dzs-card .dzs-cap{background:#3b4756;color:#eef3f8;box-shadow:0 0 0 3px #121212}', '#dzSet .dzs-row{border-color:#2a2a2a}',
+      '#dzSet .dzs-card{background:#1e1e1e;border-color:#4a5561}', '#dzSet .dzs-dzb{color:#eef1f4}', '#dzPromo .dzp-box{background:#1e1e1e;box-shadow:0 20px 60px rgba(0,0,0,.7)}', '#dzPromo .dzp-t,#dzPromo .dzp-d{color:#eef1f4}', '#dzPromo .dzp-by{color:#b9c3cd}', '#dzPromo .dzp-no{background:#1e1e1e;border-color:#4a5561;color:#e6eaee}', '.maqam-intervals-table{background:#2a323c;border:1.5px solid #4a5868;box-shadow:0 8px 30px rgba(0,0,0,.7)}', '.mit-header{border-bottom-color:#46525f}', '.mit-title{color:#eef1f4}', '.mit-close{color:#b9c3cd}', '.mit-cell.header{background:#34557a;color:#e6eef7;border-color:#4a6d94}', '.mit-cell.value{background:#c9cfd6;border-color:#aab3bd}', '#micCustomNotice{background:#26221c;color:#f3ead9;border-color:#c9a14a}', '#micCustomNoticeText{color:#f3ead9}', '#micCustomNoticeClose{color:#e0c58a}', '#dzSet .dzs-card .dzs-cap{background:#3b4756;color:#eef3f8;box-shadow:0 0 0 3px #121212}', '#dzSet .dzs-row{border-color:#2a2a2a}',
       '#dzSet .dzs-cap,#dzSet .dzs-txt span,#dzSet .dzs-id span{color:#9aa6b2}', '#dzSet .dzs-seg button:not(.on){background:#2a3139;border-color:#6b7b8b}',
       '#dzSet .dzs-seg button{color:#b5bec8}', '#dzSet .dzs-seg button.on{background:#2b8fd6;color:#fff;box-shadow:none}',
       '#dzSet .dzs-sw{background:#3a424b}', '#dzSet .dzs-sw.on{background:#2b8fd6}', '#dzSet .dzs-done{color:#5fb0ec}',
